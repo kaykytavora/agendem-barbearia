@@ -33,7 +33,7 @@ import { usePhoneMask } from "@/hooks/usePhoneMask";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/contexts/AuthContext";
 import { OTPVerification } from "@/components/OTPVerification";
-import { toStringSafe, onlyDigits, normalizeToE164, formatBRL, whatsAppUrl, enderecoCompleto } from "@/lib/utils";
+import { toStringSafe, onlyDigits, normalizeToE164, formatBRL, enderecoCompleto, rotaGoogleMaps } from "@/lib/utils";
 import { anonymousBookingSchema } from "@/hooks/useInputValidation";
 import { generatePDFReceipt } from "@/lib/receipt";
 import { useBarbershopDetails } from "@/hooks/useBarbershopDetails";
@@ -45,10 +45,9 @@ import { ProfessionalPicker } from "@/components/booking/ProfessionalPicker";
 import { TimeSlotGrid } from "@/components/booking/TimeSlotGrid";
 import { BookingSummaryBar } from "@/components/booking/BookingSummaryBar";
 import { BookingConfirmationCard } from "@/components/booking/BookingConfirmationCard";
+import { ShopBookingAside } from "@/components/barbershop/ShopBookingAside";
 import { ShopHeroCard } from "@/components/barbershop/ShopHeroCard";
-import { ShopInfoAside } from "@/components/barbershop/ShopInfoAside";
-import { FotoLightbox } from "@/components/barbershop/FotoLightbox";
-import { ProgramaSelosPublico, AvisoSelosSemLogin } from "@/components/barbershop/ProgramaSelosPublico";
+import { AvisoSelosSemLogin } from "@/components/barbershop/ProgramaSelosPublico";
 import { caminhoAgendamento, createAppointment } from "@/integrations/supabase/api";
 
 
@@ -67,7 +66,6 @@ const BarberShopDetails = () => {
   // Booking flow state
   const isOTPEnabled = false; // Temporarily disabled until SMS API is ready
   const [currentStep, setCurrentStep] = useState<BookingStep>('service');
-  const [fotoAberta, setFotoAberta] = useState<number | null>(null);
   // Direção da transição entre etapas (avançar entra pela direita, voltar pela esquerda)
   const stepAnim = useRef<{ step: BookingStep; dir: 'forward' | 'back' }>({ step: 'service', dir: 'forward' });
   if (stepAnim.current.step !== currentStep) {
@@ -94,10 +92,9 @@ const BarberShopDetails = () => {
   const [customerId, setCustomerId] = useState<string | null>(null);
   const { value: phoneValue, handleChange, handleBlur } = usePhoneMask(clientData.phone || '');
 
-  // Dados da barbearia (React Query): serviços, equipe, horários, agendamentos futuros e avaliações
+  // Dados da barbearia (React Query): serviços, equipe, horários e agendamentos futuros
   const { data: dados, dataUpdatedAt, isLoading: loading, isError: loadError, refetch: refetchBarbershop } = useBarbershopDetails(slug);
   const barbershop = dados?.barbershop ?? null;
-  const feedbacks = dados?.feedbacks ?? [];
   const ausencias = dados?.ausencias ?? [];
   const stats = dados?.stats ?? {
     totalFuncionarios: 0,
@@ -491,19 +488,6 @@ const BarberShopDetails = () => {
     await generatePDFReceipt(appointmentData);
   };
 
-  // Check if user is anonymous and didn't create account
-  // Usuário anônimo é aquele que não estava logado E não criou conta durante o processo
-
-  // Helper functions for social media links
-  const formatWhatsAppLink = (phone: string, barbershopName: string) =>
-    whatsAppUrl(phone, `Olá! Vi o perfil da ${barbershopName} e gostaria de agendar um horário.`);
-
-  const formatInstagramLink = (instagram: string) => {
-    // Remove @ and clean the username
-    const cleanUsername = instagram.replace(/[@\s]/g, '');
-    return `https://instagram.com/${cleanUsername}`;
-  };
-
   // Callbacks para o componente OTPVerification
   const handleOTPVerified = (verifiedCustomerId: string) => {
     setCustomerId(verifiedCustomerId);
@@ -565,7 +549,8 @@ const BarberShopDetails = () => {
   }
 
   const availableDates = generateAvailableDates(selectedBarber);
-  const galleryImages: string[] = (barbershop.gallery_urls || []).filter(Boolean);
+  const fotos = [...new Set((barbershop.gallery_urls ?? []).filter(Boolean))];
+  const temInformacoes = Boolean(stats.horarioFormatado || fotos.length);
   const endereco = enderecoCompleto(barbershop);
   const selectedBarberName = barbershop.funcionarios.find((b: Funcionario) => b.id === selectedBarber)?.nome;
   const isStaff = !!profile?.role && profile.role !== 'cliente';
@@ -632,10 +617,11 @@ const BarberShopDetails = () => {
           logoUrl={barbershop.logo_url}
           endereco={endereco}
           stats={stats}
-          whatsAppHref={barbershop.telefone ? formatWhatsAppLink(barbershop.telefone, barbershop.nome) : undefined}
+          mapsHref={barbershop.endereco?.trim() && endereco ? rotaGoogleMaps(endereco, barbershop.cep) : undefined}
+          sobreHref="sobre"
         />
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <div className={`grid items-start gap-6 ${temInformacoes ? "lg:grid-cols-[minmax(0,1fr)_340px]" : ""}`}>
           {/* Agendamento */}
           <section aria-label="Agendar horário" className="min-w-0">
             {currentStep !== 'confirmation' && currentStep !== 'otp' && (
@@ -660,7 +646,7 @@ const BarberShopDetails = () => {
                       </p>
                     </div>
                   ) : (
-                    <ServiceList services={barbershop.servicos} selectedIds={selectedServices} onToggle={(id) => {
+                    <ServiceList services={barbershop.servicos} categorias={dados?.categorias ?? []} selectedIds={selectedServices} onToggle={(id) => {
                       // A duração total muda, então o horário escolhido pode deixar de caber
                       setSelectedTime(null);
                       setSelectedServices((atual) => atual.includes(id) ? atual.filter((s) => s !== id) : [...atual, id]);
@@ -835,7 +821,7 @@ const BarberShopDetails = () => {
                   { rotulo: 'Data', valor: selectedDate && formatDate(selectedDate) },
                   { rotulo: 'Horário', valor: selectedTime },
                   { rotulo: 'Profissional', valor: selectedBarberName },
-                  { rotulo: 'Valor', valor: selectedServicesData.length > 0 && formatBRL(selectedTotal) },
+                  { rotulo: 'Valor', valor: selectedServicesData.length > 0 ? formatBRL(selectedTotal) : undefined },
                 ]}
                 canDownload={!!lastCreatedAppointment}
                 onDownload={handleDownloadReceipt}
@@ -867,23 +853,10 @@ const BarberShopDetails = () => {
                 onBack={currentStep === 'service' ? undefined : goBack}
               />
             )}
-            {currentStep !== 'confirmation' && (
-              <ProgramaSelosPublico className="mt-6" barbeariaId={barbershop.id} servicos={barbershop.servicos} semLogin={!isClientLoggedIn} />
-            )}
           </section>
-
-          <FotoLightbox fotos={galleryImages} nome={barbershop.nome} index={fotoAberta} onIndexChange={setFotoAberta} />
-          {/* Informações da barbearia */}
-          <ShopInfoAside
-            nome={barbershop.nome}
-            descricao={barbershop.descricao}
-            instagramHref={barbershop.instagram ? formatInstagramLink(barbershop.instagram) : undefined}
-            facebookHref={barbershop.facebook}
-            fotos={galleryImages}
-            onOpenFoto={setFotoAberta}
-            horarios={barbershop.horarios_funcionamento}
-            feedbacks={feedbacks}
-          />
+          {temInformacoes && (
+            <ShopBookingAside key={barbershop.id} nome={barbershop.nome} fotos={fotos} horarios={barbershop.horarios_funcionamento} />
+          )}
         </div>
       </main>
     </div>

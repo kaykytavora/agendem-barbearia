@@ -5,6 +5,11 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+export function normalizarBusca(texto: string) {
+  return texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
 // Funções utilitárias seguras para manipulação de strings e telefones
 export function toStringSafe(v: unknown): string {
   return (typeof v === 'string' ? v : v == null ? '' : String(v)).trim();
@@ -47,6 +52,11 @@ export function enderecoCompleto(b: { endereco?: string | null; bairro?: string 
     .map(toStringSafe)
     .filter((parte) => parte && parte !== 'Não informado')
     .join(', ');
+}
+
+export function rotaGoogleMaps(endereco: string, cep?: string | null): string {
+  const destino = [endereco, cep?.trim()].filter(Boolean).join(', ');
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}`;
 }
 
 /** Link do WhatsApp para um telefone brasileiro (com ou sem DDI), com mensagem opcional. */

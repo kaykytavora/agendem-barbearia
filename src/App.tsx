@@ -20,8 +20,10 @@ const PageLoader = () => (
 
 // Carregamento dinâmico (lazy loading) dos componentes de página
 const Index = lazy(() => import("./pages/Index"));
+const InformacoesLegais = lazy(() => import("./pages/InformacoesLegais"));
 const BarberShops = lazy(() => import("./pages/BarberShops"));
 const BarberShopDetails = lazy(() => import("./pages/BarberShopDetails"));
+const BarberShopAbout = lazy(() => import("./pages/BarberShopAbout"));
 const Booking = lazy(() => import("./pages/Booking"));
 const BookingConfirmation = lazy(() => import("./pages/BookingConfirmation"));
 const ClientPanel = lazy(() => import("./pages/ClientPanel"));
@@ -48,6 +50,7 @@ const MyAppointments = lazy(() => import("./pages/MyAppointments"));
 const AcompanharAgendamento = lazy(() => import("./pages/AcompanharAgendamento"));
 const Ferias = lazy(() => import("./pages/Ferias"));
 const Agenda = lazy(() => import("./pages/Agenda"));
+const Desempenho = lazy(() => import("./pages/Desempenho"));
 
 
 const queryClient = new QueryClient();
@@ -66,8 +69,11 @@ const App = () => (
 							<Routes>
 								<Route path="/" element={<ClientLogin />} />
 								<Route path="/sobre" element={<Index />} />
+								<Route path="/privacidade" element={<InformacoesLegais documento="privacidade" />} />
+								<Route path="/termos-de-uso" element={<InformacoesLegais documento="termos" />} />
 								<Route path="/barbearias" element={<BarberShops />} />
 								<Route path="/barbearia/:slug" element={<BarberShopDetails />} />
+								<Route path="/barbearia/:slug/sobre" element={<BarberShopAbout />} />
 								<Route path="/agendamento" element={<Booking />} />
 								<Route path="/acompanhar-agendamento/:id" element={<AcompanharAgendamento />} />
 								<Route
@@ -124,6 +130,14 @@ const App = () => (
 									element={
 										<ProtectedRoute requiredRole="funcionario">
 											<Agenda />
+										</ProtectedRoute>
+									}
+								/>
+								<Route
+									path="/dashboard/desempenho"
+									element={
+										<ProtectedRoute requiredRole="admin">
+											<Desempenho />
 										</ProtectedRoute>
 									}
 								/>

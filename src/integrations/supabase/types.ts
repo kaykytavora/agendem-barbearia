@@ -961,6 +961,23 @@ export type Database = {
       }
     }
     Functions: {
+      desempenho_barbearia: {
+        Args: { p_barbearia: string; p_mes: string }
+        Returns: {
+          mes: string
+          cortes: number
+          atendimentos: number
+          cancelamentos: number
+          clientes_novos: number
+          clientes_recorrentes: number
+          selos: number
+          clientes_com_selos: number
+          resgates: number
+          premios_entregues: number
+          profissionais: { id: string | null; nome: string; dono: boolean; cortes: number; atendimentos: number }[]
+          servicos: { id: string; nome: string; realizados: number }[]
+        }[]
+      }
       salvar_programa_selos: {
         Args: { p_barbearia: string; p_ativo: boolean; p_premio: string; p_meta: number; p_servicos: string[] }
         Returns: undefined

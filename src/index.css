@@ -2,6 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins/poppins-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins/poppins-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins/poppins-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins/poppins-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins/poppins-800.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
 @layer base {
   :root {
     /* Verde-petróleo, branco quente e cinza mineral. Cores em HSL para suportar opacidade no Tailwind. */
@@ -32,8 +67,8 @@
     --ring: var(--primary);
     --radius: 1rem;
 
-    --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
-    --font-display: "Bricolage Grotesque", "Figtree", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-sans);
 
     --gradient-primary: linear-gradient(hsl(var(--primary)), hsl(var(--primary)));
     --gradient-secondary: linear-gradient(hsl(var(--secondary)), hsl(var(--secondary)));

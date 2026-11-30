@@ -1,7 +1,4 @@
-function normalizarBusca(texto: string) {
-  return texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-}
+import { normalizarBusca } from "@/lib/utils";
 
 export function chaveCidade(cidade: string | null) {
   return normalizarBusca((cidade ?? "").replace(/\s*(?:[-–/,]\s*[a-z]{2}|\([a-z]{2}\))\s*$/i, ""));

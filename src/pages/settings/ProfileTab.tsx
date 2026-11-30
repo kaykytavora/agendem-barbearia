@@ -113,12 +113,12 @@ export function ProfileTab() {
                       id="descricao"
                       value={barbershop.descricao || ''}
                       onChange={(e) => setBarbershop(prev => ({ ...prev, descricao: e.target.value }))}
-                      placeholder="Descreva sua barbearia: o ambiente, sua especialidade, etc."
+                      placeholder="Conte a história da barbearia e apresente o espaço e as especialidades."
                       className="mt-2 min-h-[80px] sm:min-h-[100px]"
                       maxLength={500}
                     />
                     <p className="mt-1 flex justify-between gap-2 text-xs text-muted-foreground">
-                      <span>Aparece em "Sobre" na sua página e na lista de barbearias.</span>
+                      <span>Aparece na página Sobre a barbearia e na lista de barbearias.</span>
                       <span>{barbershop.descricao.length}/500</span>
                     </p>
                   </div>

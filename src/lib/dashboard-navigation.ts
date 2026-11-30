@@ -1,5 +1,5 @@
 import {
-  Calendar, CalendarClock, CreditCard, Home, LayoutDashboard, Link,
+  ChartNoAxesColumnIncreasing, Calendar, CalendarClock, CreditCard, Home, LayoutDashboard, Link,
   MessageSquare, Scissors, Settings, User, Users,
 } from "lucide-react";
 
@@ -10,6 +10,7 @@ export const dashboardPrimaryLinks = [
 ];
 
 const dashboardSectionLinks = [
+  { title: "Desempenho", url: "/dashboard/desempenho", icon: ChartNoAxesColumnIncreasing, adminOnly: true },
   { title: "Funcionários", url: "/dashboard/funcionarios", icon: Users, adminOnly: true },
   { title: "Serviços", url: "/dashboard/servicos", icon: Scissors, adminOnly: true },
   { title: "Férias & Recessos", url: "/dashboard/ferias", icon: Calendar, adminOnly: true },

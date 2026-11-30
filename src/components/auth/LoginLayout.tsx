@@ -206,6 +206,11 @@ export function LoginLayout({ acesso, recuperacao, children }: LoginLayoutProps)
                       {info.textoCadastro}
                     </Link>
                   </p>
+                  <nav aria-label="Sobre o Agendem e informações legais" className="flex flex-wrap justify-center gap-x-4 border-t border-border pt-1 text-xs font-medium text-primary">
+                    <Link state={{ origem: "login" }} to="/privacidade" className="inline-flex min-h-9 items-center rounded-sm underline underline-offset-4">Privacidade (LGPD)</Link>
+                    <Link state={{ origem: "login" }} to="/termos-de-uso" className="inline-flex min-h-9 items-center rounded-sm underline underline-offset-4">Termos de Uso</Link>
+                    <Link to="/sobre" className="inline-flex min-h-9 items-center rounded-sm underline underline-offset-4">Sobre o Agendem</Link>
+                  </nav>
                 </>
               )}
             </CardContent>
