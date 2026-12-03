@@ -40,7 +40,7 @@ async function carregarBarbearia(slug: string, modo: "agenda" | "perfil") {
   const fimDaJanela = new Date(hoje);
   fimDaJanela.setDate(hoje.getDate() + 31);
 
-  const [horarios, ausencias, ocupados, pausas, avaliacoes, ultimosFeedbacks, categorias] = await Promise.all([
+  const [horarios, ausencias, ocupados, pausas, avaliacoes, ultimosFeedbacks, categorias, contato] = await Promise.all([
     supabase.from("horarios_funcionamento").select("*").eq("barbearia_id", barbearia.id),
     modo === "agenda" ? supabase.from("funcionario_ausencias").select("*").eq("barbearia_id", barbearia.id) : null,
     modo === "agenda" ? supabase.rpc("horarios_ocupados", {
@@ -66,11 +66,12 @@ async function carregarBarbearia(slug: string, modo: "agenda" | "perfil") {
     modo === "agenda" && categoriasIds.length > 0
       ? supabase.from("categorias_servicos").select("id, nome").in("id", categoriasIds)
       : null,
+    modo === "perfil" ? supabase.from("barbearias").select("instagram").eq("id", barbearia.id).maybeSingle() : null,
   ]);
   // Sem os horários ocupados não há como calcular disponibilidade: melhor falhar do que oferecer horários errados
   if (ocupados?.error) throw ocupados.error;
   if (pausas?.error) throw pausas.error;
-  for (const res of [horarios, ausencias, avaliacoes, ultimosFeedbacks, categorias]) {
+  for (const res of [horarios, ausencias, avaliacoes, ultimosFeedbacks, categorias, contato]) {
     if (res?.error) console.error("Erro ao carregar dados da barbearia:", res.error);
   }
 
@@ -88,6 +89,7 @@ async function carregarBarbearia(slug: string, modo: "agenda" | "perfil") {
   return {
     barbershop: {
       ...barbearia,
+      instagram: contato?.data?.instagram ?? null,
       horarios_funcionamento: horarios.data ?? [],
       horarios_ocupados: (ocupados?.data ?? []) as HorarioOcupado[],
       pausas: (pausas?.data ?? []) as PausaProfissional[],

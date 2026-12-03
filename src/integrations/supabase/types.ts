@@ -279,6 +279,7 @@ export type Database = {
           endereco: string | null
           gallery_urls: string[] | null
           id: string
+          instagram: string | null
           logo_url: string | null
           modo_tema: string | null
           nome: string
@@ -299,6 +300,7 @@ export type Database = {
           endereco?: string | null
           gallery_urls?: string[] | null
           id?: string
+          instagram?: string | null
           logo_url?: string | null
           modo_tema?: string | null
           nome: string
@@ -319,6 +321,7 @@ export type Database = {
           endereco?: string | null
           gallery_urls?: string[] | null
           id?: string
+          instagram?: string | null
           logo_url?: string | null
           modo_tema?: string | null
           nome?: string

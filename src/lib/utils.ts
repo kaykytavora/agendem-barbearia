@@ -66,3 +66,13 @@ export function whatsAppUrl(phone: string, mensagem?: string): string {
   const completo = digitos.length <= 11 ? `55${digitos}` : digitos;
   return `https://wa.me/${completo}${mensagem ? `?text=${encodeURIComponent(mensagem)}` : ''}`;
 }
+
+export function usuarioInstagram(valor: string): string | null {
+  const entrada = valor.trim();
+  const link = entrada.match(/^(?:https?:\/\/)?(?:www\.)?instagram\.com\/([^/?#]+)\/?(?:[?#].*)?$/i);
+  const perfil = link?.[1] ?? entrada.replace(/^@/, '');
+
+  return /^[a-z0-9_](?:[a-z0-9_.]{0,28}[a-z0-9_])?$/i.test(perfil) && !perfil.includes('..')
+    ? perfil
+    : null;
+}

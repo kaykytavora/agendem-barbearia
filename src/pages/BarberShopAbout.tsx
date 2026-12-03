@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarDays, Loader2, MapPin, MessageCircle, Phone, Store } from "lucide-react";
+import { CalendarDays, Instagram, Loader2, MapPin, MessageCircle, Phone, Store } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { FotoLightbox } from "@/components/barbershop/FotoLightbox";
 import { ProgramaSelosPublico } from "@/components/barbershop/ProgramaSelosPublico";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBarbershopDetails } from "@/hooks/useBarbershopDetails";
-import { enderecoCompleto, onlyDigits, rotaGoogleMaps, whatsAppUrl } from "@/lib/utils";
+import { enderecoCompleto, onlyDigits, rotaGoogleMaps, usuarioInstagram, whatsAppUrl } from "@/lib/utils";
 
 export default function BarberShopAbout() {
   const { slug } = useParams();
@@ -48,6 +48,7 @@ export default function BarberShopAbout() {
   const localNoMapa = [endereco, barbershop.cep?.trim()].filter(Boolean).join(", ");
   const telefone = barbershop.telefone?.trim();
   const digitos = onlyDigits(telefone);
+  const instagram = usuarioInstagram(barbershop.instagram ?? "");
   const agendamentoHref = `/barbearia/${encodeURIComponent(slug!)}`;
 
   return (
@@ -123,12 +124,12 @@ export default function BarberShopAbout() {
             </section>
           )}
 
-          {(endereco || digitos || barbershop.horarios_funcionamento.some((dia) => !dia.fechado && dia.hora_abre && dia.hora_fecha)) && (
+          {(endereco || digitos || instagram || barbershop.horarios_funcionamento.some((dia) => !dia.fechado && dia.hora_abre && dia.hora_fecha)) && (
             <section className={`grid overflow-hidden rounded-3xl border border-border bg-secondary/70 ${mapsHref ? "md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]" : ""}`}>
               <div className="p-5 sm:p-7">
                 <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Planeje sua visita</h2>
                 {endereco && <p className="mt-3 flex items-start gap-2 break-words text-muted-foreground"><MapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" /> {endereco}</p>}
-                {(mapsHref || digitos) && (
+                {(mapsHref || digitos || instagram) && (
                   <div className="mt-4 flex flex-wrap gap-2">
                     {mapsHref && (
                       <Button asChild variant="outline">
@@ -144,6 +145,13 @@ export default function BarberShopAbout() {
                           <a href={`tel:${telefone.startsWith("+") ? "+" : ""}${digitos}`}><Phone aria-hidden="true" /> {telefone}</a>
                         </Button>
                       </>
+                    )}
+                    {instagram && (
+                      <Button asChild variant="outline">
+                        <a href={`https://www.instagram.com/${encodeURIComponent(instagram)}/`} target="_blank" rel="noopener noreferrer">
+                          <Instagram aria-hidden="true" /> Instagram
+                        </a>
+                      </Button>
                     )}
                   </div>
                 )}

@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import imageCompression from 'browser-image-compression';
 import { usePhoneMask } from "@/hooks/usePhoneMask";
 import { useCepMask } from "@/hooks/useCepMask";
+import { usuarioInstagram } from "@/lib/utils";
 
 import { createContext, useContext } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -32,6 +33,7 @@ export function useBarbershopSettings() {
     descricao: '',
     desativada_em: null,
     telefone: '',
+    instagram: '',
     email_contato: '',
     cep: '',
     endereco: '',
@@ -110,6 +112,7 @@ export function useBarbershopSettings() {
           descricao: data.descricao || '',
           desativada_em: data.desativada_em ?? null,
           telefone: data.telefone || '',
+          instagram: data.instagram ?? '',
           email_contato: data.email_contato || '',
           cep: data.cep || '',
           endereco: data.endereco || '',
@@ -180,6 +183,11 @@ export function useBarbershopSettings() {
     setSaving(true);
 
     try {
+      const instagram = usuarioInstagram(barbershop.instagram);
+      if (barbershop.instagram.trim() && !instagram) {
+        throw new Error("Informe um @usuário ou link de perfil válido do Instagram.");
+      }
+
       const cepLimpo = cep.replace(/\D/g, "");
       const cidade = cidadeUtil(barbershop.cidade)
         ? barbershop.cidade.trim()
@@ -193,6 +201,7 @@ export function useBarbershopSettings() {
           nome: barbershop.nome.trim(),
           descricao: barbershop.descricao.trim() || null,
           telefone: (phone || '').replace(/\D/g, '') || null,
+          instagram,
           email_contato: barbershop.email_contato.trim() || null,
           cep: cepLimpo || null,
           endereco: barbershop.endereco.trim() || null,

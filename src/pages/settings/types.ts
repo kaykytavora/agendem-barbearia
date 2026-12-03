@@ -6,6 +6,7 @@ export interface Barbershop {
   descricao: string;
   desativada_em: string | null;
   telefone: string;
+  instagram: string;
   email_contato: string;
   cep: string;
   endereco: string;

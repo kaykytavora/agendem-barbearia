@@ -81,7 +81,7 @@ export function ProfileTab() {
               <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 border-b pb-2">Informações Gerais</h3>
                <div className="space-y-4 sm:space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                    <div>
+                    <div className="md:col-span-2">
                       <Label htmlFor="nome" className="text-sm sm:text-base font-medium">Nome da Barbearia *</Label>
                       <Input
                         id="nome"
@@ -98,12 +98,28 @@ export function ProfileTab() {
                       <Label htmlFor="telefone" className="text-sm sm:text-base font-medium">Telefone</Label>
                       <Input
                         id="telefone"
+                        type="tel"
                         value={phone}
                         onChange={handlePhoneChange}
                         placeholder="(11) 99999-9999"
+                        aria-describedby="telefone-ajuda"
                         className="h-10 sm:h-11 mt-2"
                       />
-                      <p className="mt-1 text-xs text-muted-foreground">Vira o botão de WhatsApp na sua página.</p>
+                      <p id="telefone-ajuda" className="mt-1 text-xs text-muted-foreground">Aparece em Sobre a barbearia como telefone e WhatsApp.</p>
+                    </div>
+                    <div>
+                      <Label htmlFor="instagram" className="text-sm sm:text-base font-medium">Instagram</Label>
+                      <Input
+                        id="instagram"
+                        value={barbershop.instagram}
+                        onChange={(e) => setBarbershop(prev => ({ ...prev, instagram: e.target.value }))}
+                        placeholder="@suabarbearia"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        aria-describedby="instagram-ajuda"
+                        className="h-10 sm:h-11 mt-2"
+                      />
+                      <p id="instagram-ajuda" className="mt-1 text-xs text-muted-foreground">Informe o @ ou o link do perfil para exibir em Sobre a barbearia.</p>
                     </div>
                   </div>
 
