@@ -339,6 +339,10 @@ Por favor, siga o padrão de commits [Conventional Commits](https://www.conventi
 
 | Documento | Descrição |
 |---|---|
+| [Documentação do projeto (PDF)](docs/) | Documentação completa do agendem 2.0 |
+| [Diagramas UML](docs/diagramas/) | Casos de uso, classes e estados |
+| [Telas antes e depois](docs/telas/) | Comparação das versões 1.0 e 2.0 |
+| [CHANGELOG.md](CHANGELOG.md) | Histórico de versões |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Arquitetura detalhada do sistema |
 | [PWA_GUIDE.md](PWA_GUIDE.md) | Guia completo do Progressive Web App |
 | [database/README.md](database/README.md) | Documentação do banco de dados |
